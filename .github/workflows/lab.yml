@@ -1,0 +1,19 @@
+name: lab
+on:
+  push:
+    branches: ['lab/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        flags: ['--features testing-environ', '--features testing-environ,grain', '--features testing-environ,no_object,serde,metadata,internals,debugging,grain', '--features testing-environ,sync,serde,metadata,internals,debugging,grain']
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install stable --profile minimal -c rustfmt
+      - run: cargo fmt --all -- --check
+      - run: cargo test ${{ matrix.flags }}
